@@ -143,7 +143,7 @@ spec_pkg <- function(pkg, env, ctxt) {
   env <- topenv(env)
   if (is_reference(env, global_env())) {
     # Convenient for experimenting interactively
-    return(getOption("lifecycle:::calling_package", "<NA>"))
+    return(getOption("lifecycle:::calling_package"))
   }
 
   if (is_namespace(env)) {

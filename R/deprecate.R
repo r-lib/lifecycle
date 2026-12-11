@@ -324,40 +324,37 @@ lifecycle_message_what <- function(what, when) {
     what$fn <- fun_label(what$fn)
   }
 
+  version <- paste(what$pkg %||% "version", when)
   if (is_null(what$arg)) {
     if (what$from == "deprecate_stop") {
       sprintf(
-        "%s was deprecated in %s %s and is now defunct.",
+        "%s was deprecated in %s and is now defunct.",
         what$fn,
-        what$pkg,
-        when
+        version
       )
     } else {
       sprintf(
-        "%s was deprecated in %s %s.",
+        "%s was deprecated in %s.",
         what$fn,
-        what$pkg,
-        when
+        version
       )
     }
   } else {
     if (what$from == "deprecate_stop" && is_null(what$reason)) {
       sprintf(
-        "The `%s` argument of %s was deprecated in %s %s and is now defunct.",
+        "The `%s` argument of %s was deprecated in %s and is now defunct.",
         what$arg,
         what$fn,
-        what$pkg,
-        when
+        version
       )
     } else {
       what$reason <- what$reason %||% "is deprecated"
       sprintf(
-        "The `%s` argument of %s %s as of %s %s.",
+        "The `%s` argument of %s %s as of %s.",
         what$arg,
         what$fn,
         what$reason,
-        what$pkg,
-        when
+        version
       )
     }
   }
@@ -375,7 +372,7 @@ lifecycle_message_with <- function(with, what) {
   if (inherits(with$fn, "AsIs")) {
     sprintf("Please use %s instead.", with$fn)
   } else {
-    if (!is_null(with$pkg) && what$pkg != with$pkg) {
+    if (!is_null(with$pkg) && !identical(what$pkg, with$pkg)) {
       with$fn <- sprintf("%s::%s", with$pkg, with$fn)
     }
 

@@ -78,6 +78,35 @@ test_that("warning always warns in _soft and _warn", {
   expect_defunct(deprecate_stop("1.0.0", "foo()"))
 })
 
+test_that("deprecations report the version without an inferred package", {
+  local_options(
+    lifecycle_verbosity = "warning",
+    `lifecycle:::calling_package` = NULL
+  )
+
+  warn <- catch_cnd(
+    deprecate_warn("1.0.0", "foo()", env = global_env()),
+    "warning"
+  )
+  expect_match(
+    conditionMessage(warn),
+    "`foo()` was deprecated in version 1.0.0.",
+    fixed = TRUE
+  )
+  warn <- catch_cnd(
+    deprecate_warn("1.0.0", "foo(arg)", "pkg::bar(arg)", env = global_env()),
+    "warning"
+  )
+  expect_match(conditionMessage(warn), "as of version 1.0.0.", fixed = TRUE)
+  expect_match(conditionMessage(warn), "`pkg::bar()`", fixed = TRUE)
+  expect_error(
+    deprecate_stop("1.0.0", "foo(arg)", env = global_env()),
+    "was deprecated in version 1.0.0 and is now defunct.",
+    class = "lifecycle_error_deprecated",
+    fixed = TRUE
+  )
+})
+
 test_that("error coverts _soft and _warn to errors", {
   local_options(lifecycle_verbosity = "error")
 
