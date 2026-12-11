@@ -4,7 +4,7 @@
 #' These functions provide three levels of verbosity for deprecated
 #' functions. Learn how to use them in `vignette("communicate")`.
 #'
-#' * `deprecate_soft()` warns only if the deprecated function is called
+#' * By default, `deprecate_soft()` warns only if the deprecated function is called
 #'   directly, i.e. a user is calling a function they wrote in the global
 #'   environment or a developer is calling it in their package. It does not
 #'   warn when called indirectly, i.e. the deprecation comes from code that
@@ -14,7 +14,7 @@
 #'
 #' * `deprecate_stop()` fails unconditionally.
 #'
-#' Warnings are only issued once per session to avoid overwhelming
+#' By default, warnings are issued once per session to avoid overwhelming
 #' the user. Control with [`options(lifecycle_verbosity)`][verbosity].
 #'
 #' @section Conditions:
@@ -124,19 +124,19 @@ deprecate_soft <- function(
 
   verbosity <- lifecycle_verbosity()
   direct <- is_direct(user_env)
+  always <- verbosity == "warning"
 
   invisible(switch(
     verbosity,
     quiet = NULL,
     warning = ,
-    default = if (direct) {
-      always <- verbosity == "warning"
+    default = if (direct || always) {
       trace_env <- caller_env()
       deprecate_warn0(
         msg,
         id,
         always = always,
-        direct = TRUE,
+        direct = direct,
         trace_env = trace_env,
         user_env = user_env
       )
@@ -146,7 +146,7 @@ deprecate_soft <- function(
 }
 
 #' @rdname deprecate_soft
-#' @param always If `FALSE`, the default, will warn once per session. If
+#' @param always With default verbosity, `FALSE` warns once per session. If
 #'   `TRUE`, will always warn in direct usages. Indirect usages keep
 #'   warning once per session to avoid disrupting users who can't fix the
 #'   issue. Only use `always = TRUE` after at least one release with
@@ -186,7 +186,7 @@ deprecate_warn <- function(
     warning = ,
     default = {
       direct <- is_direct(user_env)
-      always <- direct && (always || verbosity == "warning")
+      always <- verbosity == "warning" || (direct && always)
       trace_env <- caller_env()
       deprecate_warn0(
         msg,

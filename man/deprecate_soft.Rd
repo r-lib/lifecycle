@@ -74,7 +74,7 @@ These are only needed if you're calling \verb{deprecate_*()} from an internal
 helper, in which case you should forward \code{env = caller_env()} and
 \code{user_env = caller_env(2)}.}
 
-\item{always}{If \code{FALSE}, the default, will warn once per session. If
+\item{always}{With default verbosity, \code{FALSE} warns once per session. If
 \code{TRUE}, will always warn in direct usages. Indirect usages keep
 warning once per session to avoid disrupting users who can't fix the
 issue. Only use \code{always = TRUE} after at least one release with
@@ -87,7 +87,7 @@ the default.}
 These functions provide three levels of verbosity for deprecated
 functions. Learn how to use them in \code{vignette("communicate")}.
 \itemize{
-\item \code{deprecate_soft()} warns only if the deprecated function is called
+\item By default, \code{deprecate_soft()} warns only if the deprecated function is called
 directly, i.e. a user is calling a function they wrote in the global
 environment or a developer is calling it in their package. It does not
 warn when called indirectly, i.e. the deprecation comes from code that
@@ -96,7 +96,7 @@ you don't control.
 \item \code{deprecate_stop()} fails unconditionally.
 }
 
-Warnings are only issued once per session to avoid overwhelming
+By default, warnings are issued once per session to avoid overwhelming
 the user. Control with \code{\link[=verbosity]{options(lifecycle_verbosity)}}.
 }
 \section{Conditions}{

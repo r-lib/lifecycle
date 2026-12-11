@@ -88,6 +88,7 @@ test_that("error coverts _soft and _warn to errors", {
 
 test_that("soft deprecation uses correct calling envs", {
   withr::local_envvar(TESTTHAT_PKG = "testpackage")
+  local_options(lifecycle_verbosity = "default")
 
   # Simulate package functions available from global environment
   env <- new_environment(parent = ns_env("lifecycle"))
@@ -111,10 +112,13 @@ test_that("soft deprecation uses correct calling envs", {
   expect_equal(cnd, NULL)
 })
 
-test_that("warning conditions are signaled only once if warnings are suppressed", {
-  local_options(lifecycle_verbosity = "warning")
+test_that("default warnings are signaled only once even when suppressed", {
+  local_options(lifecycle_verbosity = "default")
+  on.exit(env_unbind(deprecation_env, "suppressed-default"))
 
-  deprecated_feature <- function(...) deprecate_warn(...)
+  deprecated_feature <- function(...) {
+    deprecate_warn(..., id = "suppressed-default")
+  }
   c(direct, indirect) %<-% new_callers(deprecated_feature)
 
   x <- 0L
@@ -127,6 +131,21 @@ test_that("warning conditions are signaled only once if warnings are suppressed"
   ))
 
   expect_identical(x, 1L)
+})
+
+test_that("warning verbosity repeats indirect deprecations", {
+  local_options(lifecycle_verbosity = "warning")
+  on.exit(env_unbind(deprecation_env, c("soft-indirect", "warn-indirect")))
+
+  check_indirect <- function(deprecate, id) {
+    deprecated_feature <- function() deprecate("1.0.0", "foo()", id = id)
+    indirect <- new_callers(deprecated_feature)[[2]]
+    expect_warning(indirect(), class = "lifecycle_warning_deprecated")
+    expect_warning(indirect(), class = "lifecycle_warning_deprecated")
+  }
+
+  check_indirect(deprecate_soft, "soft-indirect")
+  check_indirect(deprecate_warn, "warn-indirect")
 })
 
 # messaging ---------------------------------------------------------------
