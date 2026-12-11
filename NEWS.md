@@ -1,5 +1,8 @@
 # lifecycle (development version)
 
+* Deprecation diagnostics use `version` when they cannot infer a package name
+  (@M-Colley, #148).
+
 * `deprecate_soft()` and `deprecate_warn()` no longer accidentally capture the surrounding environment in the condition object (#211).
 
 # lifecycle 1.0.5
