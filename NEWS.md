@@ -1,5 +1,8 @@
 # lifecycle (development version)
 
+* Explicit `lifecycle_verbosity = "warning"` repeats warnings for both direct
+  and indirect deprecations, including R6 constructors (@M-Colley, #208).
+
 * `deprecate_soft()` and `deprecate_warn()` no longer accidentally capture the surrounding environment in the condition object (#211).
 
 # lifecycle 1.0.5

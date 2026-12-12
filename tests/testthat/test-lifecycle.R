@@ -1,5 +1,6 @@
 test_that("deprecate_soft() warns when called from global env", {
   withr::local_envvar(TESTTHAT_PKG = "testpackage")
+  local_options(lifecycle_verbosity = "default")
 
   fn <- function(id) {
     deprecate_soft("1.0.0", "foo()", id = id)
@@ -13,16 +14,19 @@ test_that("deprecate_soft() warns when called from global env", {
     .eval_env = global_env()
   )
 
-  expect_deprecated(do, "foo")
+  expect_warning(do, "foo", class = "lifecycle_warning_deprecated")
 })
 
 test_that("deprecate_soft() warns when called from package being tested", {
-  old <- Sys.getenv("NOT_CRAN")
-  on.exit(Sys.setenv("NOT_CRAN" = old))
+  retired <- function() deprecate_soft("1.0.0", "foo()", id = "tested-package")
+  tested <- new_callers(retired)[[2]]
+  withr::defer(env_unbind(deprecation_env, "tested-package"))
 
-  Sys.setenv("NOT_CRAN" = "true")
-  retired <- function() deprecate_soft("1.0.0", "foo()")
-  expect_warning(retired(), "was deprecated")
+  withr::with_envvar(c(TESTTHAT_PKG = "base"), {
+    with_options(lifecycle_verbosity = "default", {
+      expect_warning(tested(), "was deprecated")
+    })
+  })
 })
 
 test_that("deprecate_soft() warns when option is set", {
@@ -52,6 +56,7 @@ test_that("can promote lifecycle warnings to errors", {
 })
 
 test_that("soft-deprecation warnings are issued when called from child of global env as well", {
+  local_options(lifecycle_verbosity = "default")
   fn <- function() deprecate_soft("1.0.0", "foo()", id = "child of global env")
   expect_warning(eval_bare(call2(fn), env(global_env())), "was deprecated")
 })
