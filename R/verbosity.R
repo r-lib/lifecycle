@@ -18,6 +18,11 @@
 #' * `"warning"` to warn every time.
 #' * `"error"` to error instead of warning.
 #'
+#' You can also set the `R_LIFECYCLE_VERBOSITY` environment variable to one
+#' of these values, for example in an `.Renviron` file or on a build
+#' system. The `lifecycle_verbosity` option takes precedence over the
+#' environment variable.
+#'
 #' Note that functions calling [deprecate_stop()] invariably throw
 #' errors.
 #'
@@ -51,7 +56,7 @@ lifecycle_verbosity <- function() {
   opt <- peek_option("lifecycle_verbosity")
 
   if (is_null(opt)) {
-    return("default")
+    return(lifecycle_verbosity_envvar())
   }
 
   if (!is_string(opt, c("quiet", "default", "warning", "error"))) {
@@ -68,4 +73,29 @@ lifecycle_verbosity <- function() {
   }
 
   opt
+}
+
+lifecycle_verbosity_envvar <- function() {
+  env <- Sys.getenv("R_LIFECYCLE_VERBOSITY", "")
+
+  if (!nzchar(env)) {
+    return("default")
+  }
+
+  if (!is_string(env, c("quiet", "default", "warning", "error"))) {
+    message <- paste(
+      sep = " ",
+      "The `R_LIFECYCLE_VERBOSITY` environment variable must be set to one of:",
+      "\"quiet\", \"default\", \"warning\", or \"error\".",
+      "Ignoring."
+    )
+    warn(
+      message,
+      .frequency = "once",
+      .frequency_id = "lifecycle_verbosity_envvar"
+    )
+    return("default")
+  }
+
+  env
 }

@@ -21,6 +21,11 @@ You can control the level of verbosity with the global option
 \item \code{"error"} to error instead of warning.
 }
 
+You can also set the \code{R_LIFECYCLE_VERBOSITY} environment variable to one
+of these values, for example in an \code{.Renviron} file or on a build
+system. The \code{lifecycle_verbosity} option takes precedence over the
+environment variable.
+
 Note that functions calling \code{\link[=deprecate_stop]{deprecate_stop()}} invariably throw
 errors.
 }
